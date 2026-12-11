@@ -1,0 +1,12 @@
+{
+  "appId": "com.rdexcursiones.cotizador",
+  "appName": "RD Excursiones",
+  "webDir": "www",
+  "android": { "backgroundColor": "#000000" },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}

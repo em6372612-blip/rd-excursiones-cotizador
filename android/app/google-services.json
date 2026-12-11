@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "801744996913",
+    "project_id": "rd-excursiones",
+    "storage_bucket": "rd-excursiones.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:801744996913:android:e3e044586da2f5983da310",
+        "android_client_info": {
+          "package_name": "com.rdexcursiones.cotizador"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "801744996913-snftrfve48og0o7b494e6qg4t24h1igk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqnMJKT917qUjc7fsHTvp7pAURxXvZT6M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "801744996913-snftrfve48og0o7b494e6qg4t24h1igk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

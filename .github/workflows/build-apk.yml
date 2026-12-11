@@ -1,0 +1,91 @@
+name: Publicar app (APK + web)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    name: Web para iPhone y computadora (Firebase Hosting)
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - name: Publicar en Firebase Hosting
+        if: ${{ env.FIREBASE_SERVICE_ACCOUNT != '' }}
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          channelId: live
+
+  apk:
+    name: APK de Android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Comprobar google-services.json
+        run: |
+          if [ ! -f android/app/google-services.json ]; then
+            echo "::warning::Falta android/app/google-services.json: la APK no podrá iniciar sesión con Google."
+          fi
+
+      - name: Preparar la firma
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > android/app/rdx-firma.keystore;
+          else echo "::warning::Falta el secreto ANDROID_KEYSTORE_BASE64: se usará una firma temporal y Google no funcionará."; fi
+
+      - name: Compilar la web
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+
+      - name: Compilar APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk RD-Excursiones-Cotizador.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RD-Excursiones-Cotizador
+          path: RD-Excursiones-Cotizador.apk
+
+      - name: Publicar en Releases (descarga directa desde el teléfono)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk -y --cleanup-tag || true
+          gh release create apk RD-Excursiones-Cotizador.apk \
+            --title "RD Excursiones – Cotizador (última versión)" \
+            --notes "APK generada automáticamente desde el commit ${GITHUB_SHA::7}."

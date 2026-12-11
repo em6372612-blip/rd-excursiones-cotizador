@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>RD Excursiones · Cotizador</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="RD Excursiones">
+<style>
+:root{
+  --negro:#0d0d0d; --naranja:#F7941D; --naranja-osc:#d97a08; --verde:#0a8f50;
+  --fondo:#f4f2ee; --tarjeta:#ffffff; --borde:#dedad2; --texto:#1c1c1c; --suave:#6b665e; --error:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+header{background:var(--negro);padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header img{height:52px;width:auto}
+header .t{color:#fff;line-height:1.2}
+header .t b{display:block;font-size:17px}
+header .t{flex:1;min-width:0}
+header .t span{color:var(--naranja);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtns{display:flex;gap:6px;flex:none}
+.hbtn{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid #444;background:#1d1d1d;color:#fff;font:inherit;font-size:14px;font-weight:600}
+.hbtn.hist{border-color:var(--naranja);color:var(--naranja)}
+.capa{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.capa[hidden]{display:none}
+.hoja{background:var(--fondo);width:100%;max-width:640px;max-height:92vh;border-radius:16px 16px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:700px){.capa{align-items:center}.hoja{border-radius:16px}}
+.hoja .top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--borde)}
+.hoja .top b{font-size:17px}
+.cerrar{width:44px;height:44px;border:0;background:transparent;font-size:26px;color:var(--suave)}
+.hoja .cuerpo{padding:14px 16px;overflow:auto}
+.item{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px;margin-bottom:10px}
+.item .n{font-weight:700;font-size:16px;word-break:break-word}
+.item .m{font-size:13px;color:var(--suave);margin:3px 0 10px}
+.item .m b{color:var(--texto)}
+.item .acc{display:flex;gap:6px;flex-wrap:wrap}
+.item .acc button{flex:1;min-width:90px;min-height:42px;border-radius:9px;border:1px solid var(--borde);background:#fff;font:inherit;font-size:14px;font-weight:600}
+.item .acc .ab{background:var(--negro);color:#fff;border-color:var(--negro)}
+.item .acc .el{color:var(--error)}
+.vacio{text-align:center;color:var(--suave);padding:30px 10px}
+.opcion{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--borde);border-radius:10px;background:#fff;margin-bottom:8px;font-size:15px}
+.opcion input{width:20px;height:20px;min-height:0;margin-top:1px;accent-color:var(--naranja)}
+.hbtn.avatar{width:40px;padding:0;border-radius:50%;background:var(--naranja);color:#111;border:0;font-size:17px}
+#pantallaEntrada{position:fixed;inset:0;z-index:30;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#pantallaEntrada[hidden]{display:none}
+#pantallaEntrada img{width:min(70vw,300px);height:auto;margin-bottom:18px}
+#pantallaEntrada h1{font-size:22px;margin:0 0 6px}
+#pantallaEntrada p.sub{color:var(--naranja);margin:0 0 28px;font-size:15px}
+.google{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:0;border-radius:24px;min-height:50px;padding:0 24px;font:inherit;font-size:16px;font-weight:600;width:min(100%,320px)}
+.google[hidden]{display:none}
+.google:disabled{opacity:.6}
+#entradaMsg{margin-top:18px;color:#ddd;font-size:14px;line-height:1.5;max-width:340px;word-break:break-word}
+#entradaMsg b{color:#fff}
+.agregar{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:6px}
+.agregar .btn{background:var(--negro);color:#fff}
+.item .acc select{min-height:42px;padding:6px 10px;font-size:14px}
+.item .acc button:disabled,.item .acc select:disabled{opacity:.45}
+.pasos{font-size:15px;line-height:1.5;padding-left:20px;margin:0}
+main{max-width:640px;margin:0 auto;padding:14px 12px 150px}
+section{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.03em;color:#333}
+h2::before{content:"";width:4px;height:16px;background:var(--naranja);border-radius:2px}
+label{display:block;font-size:13px;font-weight:600;color:#3a3732;margin:0 0 4px}
+.campo{margin-bottom:12px}
+.campo:last-child{margin-bottom:0}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--borde);border-radius:9px;background:#fff;color:var(--texto);min-height:46px}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--naranja);outline-offset:0;border-color:var(--naranja)}
+.req::after{content:" *";color:var(--naranja-osc)}
+.ayuda{font-size:12px;color:var(--suave);margin-top:4px}
+.invalido{border-color:var(--error)!important;background:#fff6f5}
+.concepto{border:1px solid var(--borde);border-radius:10px;padding:12px;margin-bottom:10px;background:#fcfbf9}
+.concepto .cab{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.concepto .cab select{flex:1}
+.quitar{flex:none;width:46px;height:46px;border:1px solid var(--borde);background:#fff;border-radius:9px;color:var(--error);font-size:20px;line-height:1}
+.subtotal{font-size:13px;color:var(--suave);text-align:right;margin-top:8px}
+.subtotal b{color:var(--texto)}
+.seg{display:flex;border:1px solid var(--borde);border-radius:9px;overflow:hidden;min-height:46px}
+.seg button{flex:1;border:0;background:#fff;font:inherit;font-size:14px;color:var(--suave)}
+.seg button.on{background:var(--negro);color:#fff;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;font:inherit;font-weight:700;min-height:48px;padding:0 16px}
+.btn-sec{background:#fff;border:1.5px dashed var(--naranja);color:var(--naranja-osc);width:100%}
+.btn-pri{background:var(--naranja);color:#111;flex:1;font-size:16px}
+.btn-pri:active{background:var(--naranja-osc)}
+.btn-lim{background:transparent;color:var(--suave);border:1px solid var(--borde);background:#fff}
+.check{display:flex;gap:10px;align-items:center;font-size:15px;padding:6px 0}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--naranja)}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--negro);color:#fff;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);z-index:6}
+.barra .in{max-width:640px;margin:0 auto}
+.totales{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.totales small{display:block;color:#bdb7ad;font-size:12px}
+.totales .tt{font-size:22px;font-weight:800;color:var(--naranja)}
+.totales .pp{font-size:16px;font-weight:700;text-align:right}
+.acciones{display:flex;gap:8px}
+.aviso{position:fixed;left:12px;right:12px;bottom:140px;max-width:560px;margin:0 auto;background:#222;color:#fff;padding:12px 14px;border-radius:10px;font-size:14px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:9}
+.aviso.ver{opacity:1;transform:none}
+.aviso.err{background:var(--error)}
+</style>
+</head>
+<body>
+<header>
+  <img src="%%LOGO%%" alt="RD Excursiones">
+  <div class="t"><b>Cotizador de excursiones</b><span id="estado">Cotización nueva</span></div>
+  <div class="hbtns">
+    <button class="hbtn" id="instalar" type="button" hidden>Instalar</button>
+    <button class="hbtn hist" id="abrirHistorial" type="button">Historial</button>
+    <button class="hbtn avatar" id="cuenta" type="button" aria-label="Mi cuenta">?</button>
+  </div>
+</header>
+
+<div id="pantallaEntrada" data-estado="cargando">
+  <img src="%%LOGO%%" alt="RD Excursiones">
+  <h1>Cotizador de excursiones</h1>
+  <p class="sub">Acceso solo para el equipo de RD Excursiones</p>
+  <button class="google" id="entrarGoogle" type="button" hidden>
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+    <span>Continuar con Google</span>
+  </button>
+  <div id="entradaMsg">Cargando…</div>
+</div>
+
+<main>
+  <section>
+    <h2>Cliente</h2>
+    <div class="campo"><label class="req" for="cliente">Nombre del cliente o grupo</label><input id="cliente" autocomplete="off" placeholder="Ej.: Colegio San José, 4.º grado"></div>
+    <div class="fila">
+      <div class="campo"><label for="contacto">Persona de contacto</label><input id="contacto" autocomplete="off"></div>
+      <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" type="tel" inputmode="tel" placeholder="809-000-0000"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Excursión</h2>
+    <div class="campo"><label class="req" for="destino">Destino</label><input id="destino" autocomplete="off" placeholder="Ej.: Salto de Baiguate"></div>
+    <div class="campo"><label for="recogida">Lugar de recogida</label><input id="recogida" autocomplete="off" placeholder="Ej.: Parque central de La Vega"></div>
+    <div class="fila">
+      <div class="campo"><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
+      <div class="campo"><label class="req" for="personas">Personas</label><input id="personas" type="number" inputmode="numeric" min="1" step="1" placeholder="0"></div>
+    </div>
+    <div class="fila">
+      <div class="campo"><label for="salida">Hora de salida</label><input id="salida" type="time"></div>
+      <div class="campo"><label for="regreso">Hora de regreso</label><input id="regreso" type="time"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Moneda</h2>
+    <div class="campo">
+      <label for="moneda">Moneda de la cotización</label>
+      <select id="moneda">
+        <option value="RD$|DOP">Peso dominicano (RD$)</option>
+        <option value="US$|USD">Dólar estadounidense (US$)</option>
+        <option value="€|EUR">Euro (€)</option>
+        <option value="otra">Otra…</option>
+      </select>
+    </div>
+    <div class="campo" id="otraMonedaCampo" hidden><label for="otraMoneda">Símbolo o nombre de la moneda</label><input id="otraMoneda" placeholder="Ej.: CAD$"></div>
+  </section>
+
+  <section>
+    <h2>Costos</h2>
+    <div id="conceptos"></div>
+    <button class="btn btn-sec" id="agregar" type="button">＋ Agregar costo</button>
+    <div class="ayuda" style="margin-top:8px">«Por persona» se multiplica por la cantidad de personas. «Por grupo» es un monto único.</div>
+  </section>
+
+  <section>
+    <h2>Para el cliente</h2>
+    <div class="campo"><label for="incluye">La excursión incluye</label><textarea id="incluye" placeholder="Ej.: Transporte ida y vuelta, entrada al parque, guía, seguro"></textarea></div>
+    <div class="campo"><label for="notas">Notas y condiciones</label><textarea id="notas" placeholder="Ej.: Reservar con el 50 %. Llevar ropa cómoda y agua."></textarea></div>
+    <div class="campo"><label for="validez">Cotización válida por (días)</label><input id="validez" type="number" inputmode="numeric" min="0" value="7"></div>
+    <label class="check"><input type="checkbox" id="desglose" checked> Mostrar el desglose de costos en el PDF</label>
+    <label class="check"><input type="checkbox" id="mostrarPP" checked> Mostrar el precio por persona en el PDF</label>
+  </section>
+</main>
+
+<div class="barra"><div class="in">
+  <div class="totales">
+    <div><small>Total</small><div class="tt" id="total">RD$ 0.00</div></div>
+    <div class="pp"><small>Por persona</small><span id="porPersona">—</span></div>
+  </div>
+  <div class="acciones">
+    <button class="btn btn-lim" id="nueva" type="button">Nueva</button>
+    <button class="btn btn-pri" id="generar" type="button">Guardar y enviar PDF</button>
+  </div>
+</div></div>
+<div class="aviso" id="aviso" role="status"></div>
+
+<div class="capa" id="capaHistorial" hidden>
+  <div class="hoja" role="dialog" aria-labelledby="tHist">
+    <div class="top"><b id="tHist">Historial de cotizaciones</b><button class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+    <div class="cuerpo">
+      <div class="campo"><input id="buscar" type="search" placeholder="Buscar por nombre, cliente o destino"></div>
+      <div id="listaHistorial"></div>
+    </div>
+  </div>
+</div>
+
+<div class="capa" id="capaGuardar" hidden>
+  <div class="hoja" role="dialog" aria-labelledby="tGuardar">
+    <div class="top"><b id="tGuardar">Guardar y generar PDF</b><button class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+    <div class="cuerpo">
+      <div class="campo"><label for="nombreCot">Nombre en el historial</label><input id="nombreCot" autocomplete="off"></div>
+      <div id="opcionesGuardar">
+        <label class="opcion"><input type="radio" name="modoGuardar" value="actualizar" checked><span>Actualizar la cotización abierta</span></label>
+        <label class="opcion"><input type="radio" name="modoGuardar" value="nueva"><span>Guardar como cotización nueva (la anterior queda igual)</span></label>
+      </div>
+      <div class="acciones" style="margin-top:6px">
+        <button class="btn btn-lim" data-cerrar type="button">Cancelar</button>
+        <button class="btn btn-pri" id="confirmarGuardar" type="button">Guardar y enviar PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="capa" id="capaCuenta" hidden>
+  <div class="hoja" role="dialog" aria-labelledby="tCuenta">
+    <div class="top"><b id="tCuenta">Mi cuenta</b><button class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+    <div class="cuerpo">
+      <div class="item"><div class="n" id="cuentaNombre"></div><div class="m"><span id="cuentaCorreo"></span><br><b id="cuentaRol"></b></div></div>
+      <button class="btn btn-pri" id="irEquipo" type="button" style="width:100%;margin-bottom:8px">Equipo y permisos</button>
+      <button class="btn btn-lim" id="salir" type="button" style="width:100%">Cerrar sesión</button>
+    </div>
+  </div>
+</div>
+
+<div class="capa" id="capaEquipo" hidden>
+  <div class="hoja" role="dialog" aria-labelledby="tEquipo">
+    <div class="top"><b id="tEquipo">Equipo y permisos</b><button class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+    <div class="cuerpo">
+      <label for="correoNuevo">Agregar persona (correo de su cuenta de Google)</label>
+      <div class="agregar">
+        <input id="correoNuevo" type="email" inputmode="email" autocomplete="off" placeholder="nombre@gmail.com">
+        <select id="rolNuevo" aria-label="Permiso" style="width:auto"><option value="usuario">Usuario</option><option value="admin">Administrador</option></select>
+      </div>
+      <button class="btn btn-pri" id="agregarMiembro" type="button" style="width:100%;margin-bottom:6px">Agregar persona</button>
+      <p class="ayuda" style="margin:0 0 14px">Usuario: hace y edita cotizaciones. Administrador: además agrega y quita personas.</p>
+      <div id="listaEquipo"></div>
+    </div>
+  </div>
+</div>
+
+<div class="capa" id="capaIos" hidden>
+  <div class="hoja" role="dialog" aria-labelledby="tIos">
+    <div class="top"><b id="tIos">Instalar en iPhone</b><button class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+    <div class="cuerpo">
+      <ol class="pasos">
+        <li>Abre esta página en <b>Safari</b>.</li>
+        <li>Toca el botón <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li>
+        <li>Elige <b>Añadir a pantalla de inicio</b> y toca <b>Añadir</b>.</li>
+      </ol>
+      <p class="ayuda" style="font-size:14px">Aparecerá el icono de RD Excursiones y la app se abrirá a pantalla completa, también sin internet.</p>
+    </div>
+  </div>
+</div>
+
+<template id="tplConcepto">
+  <div class="concepto">
+    <div class="cab">
+      <select class="tipo" aria-label="Tipo de costo">
+        <option>Transporte</option>
+        <option>Entrada / actividad</option>
+        <option>Guía</option>
+        <option>Seguro</option>
+        <option>Comida</option>
+        <option>Extra</option>
+      </select>
+      <button class="quitar" type="button" aria-label="Quitar este costo">×</button>
+    </div>
+    <div class="campo"><label>Descripción</label><input class="desc" autocomplete="off" placeholder="Detalle (opcional)"></div>
+    <div class="fila">
+      <div class="campo"><label>Monto</label><input class="monto" type="text" inputmode="decimal" placeholder="0.00"></div>
+      <div class="campo"><label>Se cobra</label><div class="seg"><button type="button" data-modo="persona">Por persona</button><button type="button" data-modo="grupo">Por grupo</button></div></div>
+    </div>
+    <div class="subtotal">Subtotal: <b class="sub">0.00</b></div>
+  </div>
+</template>
+
+<script>%%SCRIPT%%</script>
+</body>
+</html>

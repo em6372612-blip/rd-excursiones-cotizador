@@ -1,0 +1,28 @@
+rules_version = '2';
+// Reglas de seguridad de RD Excursiones.
+// Administrador principal: em6372612@gmail.com (debe coincidir con src/firebase-config.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function correo() { return request.auth.token.email.lower(); }
+    function conectado() { return request.auth != null && request.auth.token.email_verified == true; }
+    function esDueno() { return conectado() && correo() == 'em6372612@gmail.com'; }
+    function miembro() { return conectado() && exists(/databases/$(database)/documents/equipo/$(correo())); }
+    function esAdmin() {
+      return esDueno() || (miembro() && get(/databases/$(database)/documents/equipo/$(correo())).data.rol == 'admin');
+    }
+
+    // Lista de personas con acceso. El id de cada documento es el correo en minúsculas.
+    match /equipo/{email} {
+      allow read: if esDueno() || miembro();
+      allow create, update: if esAdmin()
+        && email == email.lower()
+        && request.resource.data.rol in ['admin', 'usuario'];
+      allow delete: if esAdmin() && email != correo();
+    }
+
+    // Cotizaciones compartidas por todo el equipo
+    match /cotizaciones/{id} {
+      allow read, write: if esDueno() || miembro();
+    }
+  }
+}
