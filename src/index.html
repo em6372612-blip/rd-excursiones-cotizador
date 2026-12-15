@@ -167,8 +167,27 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--naranja);outline
 
   <section>
     <h2>Costos</h2>
-    <div id="conceptos"></div>
-    <button class="btn btn-sec" id="agregar" type="button">＋ Agregar costo</button>
+    <div class="campo">
+      <label>Tipo de cotización</label>
+      <div class="seg" id="modoCostos">
+        <button type="button" data-modo="desglose" class="on">Desglosada</button>
+        <button type="button" data-modo="paquete">Paquete completo</button>
+      </div>
+    </div>
+    <div id="bloquePaquete" hidden>
+      <div class="concepto">
+        <div class="campo"><label for="paqDesc">Qué incluye el paquete</label><input id="paqDesc" autocomplete="off" placeholder="Ej.: Transporte, entradas, guía y almuerzo"></div>
+        <div class="fila">
+          <div class="campo"><label for="paqMonto">Precio del paquete</label><input id="paqMonto" type="text" inputmode="decimal" placeholder="0.00"></div>
+          <div class="campo"><label>Se cobra</label><div class="seg" id="paqModo"><button type="button" data-modo="persona" class="on">Por persona</button><button type="button" data-modo="grupo">Por grupo</button></div></div>
+        </div>
+        <div class="subtotal">Subtotal: <b id="paqSub">0.00</b></div>
+      </div>
+    </div>
+    <div id="bloqueDesglose">
+      <div id="conceptos"></div>
+      <button class="btn btn-sec" id="agregar" type="button">＋ Agregar costo</button>
+    </div>
     <div class="ayuda" style="margin-top:8px">«Por persona» se multiplica por la cantidad de personas. «Por grupo» es un monto único.</div>
   </section>
 

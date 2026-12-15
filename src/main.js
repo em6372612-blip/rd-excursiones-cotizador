@@ -78,7 +78,30 @@ function agregarConcepto(tipo = 'Transporte', modo = 'grupo') {
   return nodo;
 }
 
+// Tipo de cotización: desglosada o paquete completo
+let modoCostos = 'desglose';
+let paqModo = 'persona';
+function ponerModoCostos(m) {
+  modoCostos = m;
+  $('modoCostos').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.modo === m));
+  $('bloquePaquete').hidden = m !== 'paquete';
+  $('bloqueDesglose').hidden = m === 'paquete';
+  recalcular();
+}
+function ponerPaqModo(m) {
+  paqModo = m;
+  $('paqModo').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.modo === m));
+  recalcular();
+}
 function leerConceptos() {
+  const p = personas();
+  if (modoCostos === 'paquete') {
+    const monto = num($('paqMonto').value);
+    return [{ tipo: 'Paquete completo', desc: $('paqDesc').value.trim(), monto, modo: paqModo, total: paqModo === 'persona' ? monto * p : monto, nodo: null }];
+  }
+  return leerFilas();
+}
+function leerFilas() {
   const p = personas();
   return [...contenedor.querySelectorAll('.concepto')].map((n) => {
     const monto = num(n.querySelector('.monto').value);
@@ -100,8 +123,9 @@ function recalcular() {
   let total = 0;
   lista.forEach((c) => {
     total += c.total;
-    c.nodo.querySelector('.sub').textContent =
-      c.modo === 'persona' ? `${fmt(c.monto)} × ${p} = ${fmt(c.total)}` : fmt(c.total);
+    const texto = c.modo === 'persona' ? `${fmt(c.monto)} × ${p} = ${fmt(c.total)}` : fmt(c.total);
+    if (c.nodo) c.nodo.querySelector('.sub').textContent = texto;
+    else $('paqSub').textContent = texto;
   });
   $('total').textContent = fmt(total);
   $('porPersona').textContent = p > 0 ? fmt(total / p) : '—';
@@ -118,7 +142,7 @@ function validar() {
   const lista = leerConceptos();
   const conMonto = lista.filter((c) => c.monto > 0);
   if (!conMonto.length) {
-    const m = contenedor.querySelector('.monto');
+    const m = modoCostos === 'paquete' ? $('paqMonto') : contenedor.querySelector('.monto');
     if (m) faltan.push(m);
   }
   if (faltan.length) {
@@ -222,7 +246,7 @@ async function crearPDF() {
 
   // Desglose
   if ($('desglose').checked) {
-    titulo('Desglose de costos');
+    titulo(modoCostos === 'paquete' ? 'Paquete completo' : 'Desglose de costos');
     const cx = { concepto: M + 2, modo: M + 84, unit: W - M - 37, total: W - M - 2 };
     doc.setFillColor(13, 13, 13);
     doc.rect(M, y - 4.5, W - 2 * M, 7, 'F');
@@ -374,6 +398,8 @@ function nueva(confirmar = true) {
   agregarConcepto('Transporte', 'grupo');
   agregarConcepto('Entrada / actividad', 'persona');
   agregarConcepto('Guía', 'grupo');
+  ponerPaqModo('persona');
+  ponerModoCostos('desglose');
   document.querySelectorAll('.invalido').forEach((e) => e.classList.remove('invalido'));
   idActual = null;
   ponerEstado();
@@ -381,6 +407,9 @@ function nueva(confirmar = true) {
 }
 
 // ---------- eventos ----------
+$('modoCostos').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ponerModoCostos(b.dataset.modo)));
+$('paqModo').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => ponerPaqModo(b.dataset.modo)));
+$('paqMonto').addEventListener('input', recalcular);
 $('agregar').addEventListener('click', () => {
   const n = agregarConcepto('Extra', 'grupo');
   n.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -409,7 +438,9 @@ function leerFormulario() {
   CAMPOS.forEach((c) => (d[c] = $(c).value));
   d.desglose = $('desglose').checked;
   d.mostrarPP = $('mostrarPP').checked;
-  d.conceptos = leerConceptos().map(({ tipo, desc, modo, nodo }) => ({ tipo, desc, monto: nodo.querySelector('.monto').value, modo }));
+  d.conceptos = leerFilas().map(({ tipo, desc, modo, nodo }) => ({ tipo, desc, monto: nodo.querySelector('.monto').value, modo }));
+  d.modoCostos = modoCostos;
+  d.paquete = { desc: $('paqDesc').value, monto: $('paqMonto').value, modo: paqModo };
   return d;
 }
 function cargarFormulario(d) {
@@ -424,6 +455,10 @@ function cargarFormulario(d) {
     n.querySelector('.monto').value = c.monto ?? '';
   });
   if (!contenedor.children.length) agregarConcepto('Transporte', 'grupo');
+  $('paqDesc').value = d.paquete?.desc || '';
+  $('paqMonto').value = d.paquete?.monto || '';
+  ponerPaqModo(d.paquete?.modo || 'persona');
+  ponerModoCostos(d.modoCostos === 'paquete' ? 'paquete' : 'desglose');
   document.querySelectorAll('.invalido').forEach((e) => e.classList.remove('invalido'));
   recalcular();
   window.scrollTo(0, 0);
